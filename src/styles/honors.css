@@ -22,8 +22,15 @@
 
 @media (max-width: 960px) {
   .honors { grid-template-columns: 1fr; }
-  .honors__panel { position: static; order: -1; }
+  /* phones: the photo rides along under the header while the list scrolls */
+  .honors__panel { top: 60px; z-index: 2; order: -1; padding: 8px 0 10px; background: var(--bg); }
+  .honors__frame { aspect-ratio: 16 / 9; max-height: 34svh; } /* landscape phones keep room for the list */
+  .honors__table tr { scroll-margin-top: calc(130px + min(56vw, 34svh)); } /* focused rows land below the photo */
+  .honors__panel figcaption { padding-top: 8px; font-size: 13px; }
+  .honors__table tr[aria-current=true] { background: var(--invert); color: var(--bg); }
+  .honors__table tr[aria-current=true] td, .honors__table tr[aria-current=true] .honors__place { color: var(--bg); }
   .honors__table, .honors__table tbody, .honors__table tr, .honors__table td { display: block; width: 100%; margin: 0; }
   .honors__table tr { padding: 12px 0; }
   .honors__table td, .honors__table td:first-child, .honors__table td:last-child { padding: 0 12px; text-align: left; white-space: normal; }
+  .honors__table td:first-child { white-space: nowrap; }
 }

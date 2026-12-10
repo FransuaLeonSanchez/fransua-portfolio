@@ -16,6 +16,7 @@ export const ui = {
       education: { title: 'Education' },
     },
     at: 'at',
+    more: { show: 'Show more', hide: 'Show less' },
     noPhoto: 'No photo yet',
     switches: { lang: 'Language', theme: 'Dark mode' },
     footer: {
@@ -43,6 +44,7 @@ export const ui = {
       education: { title: 'Educación' },
     },
     at: 'en',
+    more: { show: 'Ver más', hide: 'Ver menos' },
     noPhoto: 'Sin foto aún',
     switches: { lang: 'Idioma', theme: 'Modo oscuro' },
     footer: {

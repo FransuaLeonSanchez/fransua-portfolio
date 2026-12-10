@@ -3,8 +3,8 @@ import AsciiPortrait from './AsciiPortrait'
 import { loadImage } from '../lib/ascii'
 import type { Honor } from '../data/cv'
 
-// Honors table (row inverts on hover) + a sticky right column that replays
-// the ASCII photo reveal for whichever row is hovered or focused.
+// Honors table (row inverts on hover) + a sticky photo panel that replays the
+// ASCII reveal for whichever row is hovered, focused or tapped (sticky on top on phones).
 export default function Honors({ items, noPhoto }: { items: Honor[]; noPhoto: string }) {
   const [active, setActive] = useState(0)
   const current = items[active]
@@ -25,6 +25,7 @@ export default function Honors({ items, noPhoto }: { items: Honor[]; noPhoto: st
               aria-current={i === active}
               onMouseEnter={() => setActive(i)}
               onFocus={() => setActive(i)}
+              onClick={() => setActive(i)}
             >
               <td>{h.date}</td>
               <td>

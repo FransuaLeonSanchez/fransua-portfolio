@@ -15,6 +15,7 @@
 .job h3 span { color: var(--muted); }
 .job ul { margin: 0; padding: 0; list-style: none; color: var(--muted); max-width: 64ch; }
 .job li { padding: 2px 0; }
+.job__more { display: none; }
 
 /* projects + education */
 .rows { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--rule); }
@@ -27,4 +28,14 @@
   .section__head, .job, .rows li { grid-template-columns: 1fr; }
   .section__head { gap: 16px; }
   .job, .rows li { gap: 8px; }
+  /* phones: a tighter job card, two points until "show more" */
+  .job { padding: 24px 0; }
+  .job__when { font-size: 13px; }
+  .job h3 { font-size: 20px; margin-bottom: 8px; }
+  .job ul { font-size: 15px; }
+  .job:not([data-open]) li:nth-child(n+3) { display: none; }
+  .job__more {
+    display: inline-block; margin-top: 10px; padding: 8px 0; border: 0; background: none; color: var(--fg); cursor: pointer;
+    font: 400 12px var(--mono); letter-spacing: .04em; text-decoration: underline; text-underline-offset: 4px;
+  }
 }

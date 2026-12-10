@@ -42,8 +42,11 @@ html.dark .theme-toggle svg { rotate: 180deg; }
 .rail a:hover, .rail a:focus-visible { color: #fff; }
 
 @media (max-width: 960px) {
-  .rail { right: 6px; }
-  .rail__label { display: none; } /* no hover on touch: the dashes only show where you are */
+  .rail { right: 4px; }
+  .rail ul { gap: 0; }
+  .rail a { min-height: 36px; padding: 0 2px 0 10px; } /* finger-sized, grows up and down instead of into the text */
+  /* no hover on touch: labels stay for screen readers only */
+  .rail__label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .rail a[aria-current] i { width: 18px; }
 }
 

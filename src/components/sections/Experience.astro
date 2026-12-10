@@ -16,8 +16,23 @@ const t = ui[lang]
         <div>
           <h3>{job.role} <span>{t.at} {job.company}</span></h3>
           <ul>{job.points.map((p) => <li>{p}</li>)}</ul>
+          {job.points.length > 2 && (
+            <button type="button" class="job__more" aria-expanded="false" data-show={t.more.show} data-hide={t.more.hide}>{t.more.show}</button>
+          )}
         </div>
       </li>
     ))}
   </ol>
 </section>
+
+<script>
+  // phones show two points per job; the button reveals the rest
+  for (const b of document.querySelectorAll<HTMLButtonElement>('.job__more')) {
+    b.addEventListener('click', () => {
+      const open = b.getAttribute('aria-expanded') !== 'true'
+      b.closest('.job')!.toggleAttribute('data-open', open)
+      b.setAttribute('aria-expanded', String(open))
+      b.textContent = open ? b.dataset.hide! : b.dataset.show!
+    })
+  }
+</script>
