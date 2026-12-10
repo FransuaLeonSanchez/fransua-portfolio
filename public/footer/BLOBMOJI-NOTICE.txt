@@ -6,7 +6,8 @@ cheeks added. They come from Blobmoji,
 https://github.com/C1710/blobmoji, a fork of Noto Emoji that restores the blob
 style. Copyright the Blobmoji and Noto Emoji authors.
 
-It is licensed under the Apache License, Version 2.0:
-https://www.apache.org/licenses/LICENSE-2.0
+It is licensed under the Apache License, Version 2.0; the full text is in
+LICENSE-Apache-2.0.txt next to this file (also at
+https://www.apache.org/licenses/LICENSE-2.0).
 
 Used by the footer (src/components/Footer.astro, src/components/Monkeys.astro).
