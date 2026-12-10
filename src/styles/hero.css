@@ -74,3 +74,19 @@
 @media (prefers-reduced-motion: reduce) {
   .typewriter__cursor { animation: none; }
 }
+
+/* ---------- call to action: LinkedIn (filled) + CV (outlined), under the highlights ---------- */
+.cta { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; max-width: 46ch; font-size: 15px; } /* same 46ch as the highlights list above */
+.cta__btn {
+  display: inline-flex; align-items: center; gap: 10px;
+  padding: 12px 18px; border: 1px solid var(--fg);
+  color: var(--fg); text-decoration: none;
+  font: 400 14px/1 var(--mono);
+}
+.cta__btn--main { background: var(--fg); color: var(--bg); }
+.cta__icon { width: 16px; height: 16px; flex: none; }
+.cta__meta { font-size: 11px; color: var(--dim); }
+/* hover keeps the colours; only the icon moves */
+.cta__btn:hover .cta__icon { animation: cta-nudge .6s ease; }
+@keyframes cta-nudge { 40% { transform: translateY(2px); } }
+@media (prefers-reduced-motion: reduce) { .cta__btn:hover .cta__icon { animation: none; } }

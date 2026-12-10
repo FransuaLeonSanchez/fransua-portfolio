@@ -7,11 +7,12 @@ import { ui, type Lang } from '../../i18n'
 
 type Props = {
   lang: Lang
-  profile: { name: string; roles: string[]; summary: string; now: string[] }
+  profile: { name: string; roles: string[]; summary: string; now: string[]; linkedin: string }
   portrait: string
 }
 const { lang, profile, portrait } = Astro.props
 const t = ui[lang]
+const CV_PDF = '/cv/Fransua_Leon_Sanchez_CV.pdf' // the Overleaf "Curriculum Vitae" project, exported as is
 // "First Rest of name" -> two lines
 const nameLines = profile.name.replace(' ', '\n')
 ---
@@ -26,6 +27,17 @@ const nameLines = profile.name.replace(' ', '\n')
       <ul class="now" aria-label={t.rightNow}>
         {profile.now.map((item) => <li>{item}</li>)}
       </ul>
+      <div class="cta">
+        <a class="cta__btn cta__btn--main" href={profile.linkedin} target="_blank" rel="me noopener">
+          <svg class="cta__icon" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M3.6 5.8h2.1V13H3.6zM4.65 2.6a1.2 1.2 0 1 1 0 2.4 1.2 1.2 0 0 1 0-2.4M7.1 5.8h2v1c.3-.55 1.05-1.15 2.15-1.15 2.3 0 2.75 1.5 2.75 3.45V13h-2.1V9.5c0-.85 0-1.9-1.2-1.9s-1.4.9-1.4 1.85V13H7.1z" /></svg>
+          <span class="cta__label">{t.cta.connect}</span>
+        </a>
+        <a class="cta__btn" href={CV_PDF} download="Fransua_Leon_Sanchez_CV.pdf">
+          <svg class="cta__icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2v8M4.5 6.5 8 10l3.5-3.5M3 13.5h10" fill="none" stroke="currentColor" stroke-width="1.4" /></svg>
+          <span class="cta__label">{t.cta.cv}</span>
+          <span class="cta__meta">{t.cta.cvMeta}</span>
+        </a>
+      </div>
     </div>
     <div class="hero__portrait">
       <AsciiPortrait client:load src={portrait} alt={t.portraitAlt} trigger="view" />
