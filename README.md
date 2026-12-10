@@ -77,7 +77,7 @@ The site is hosted on Vercel. Every push to `main` builds and publishes [www.fra
 
 `vercel.json` adds security headers to every response and redirects paths without a trailing slash (`/es` to `/es/`), so each page has one URL. Hashed files in `/_astro/` are already cached for a year by Vercel.
 
-Page speed from real visits (Core Web Vitals) is measured with Vercel Speed Insights (`@vercel/speed-insights`, in `BaseLayout.astro`). It sets no cookies.
+Visits are counted with Vercel Web Analytics (`@vercel/analytics`) and page speed from real visits (Core Web Vitals) with Vercel Speed Insights (`@vercel/speed-insights`), both in `BaseLayout.astro`. Neither sets cookies.
 
 ## Using it as a template
 

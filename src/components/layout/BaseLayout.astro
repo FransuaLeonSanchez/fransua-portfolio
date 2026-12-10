@@ -8,6 +8,7 @@ import monoLatin from '@fontsource-variable/jetbrains-mono/files/jetbrains-mono-
 import { langPath, ui, type Lang } from '../../i18n'
 import { profile } from '../../data/cv'
 import SpeedInsights from '@vercel/speed-insights/astro'
+import Analytics from '@vercel/analytics/astro'
 
 type Props = {
   lang: Lang
@@ -92,6 +93,7 @@ const ogImageAlt = `${profile.name} · ${profile.roles[0]}`
   <body>
     <div class="grain" aria-hidden="true"></div>
     <slot />
+    <Analytics />
     <SpeedInsights />
   </body>
 </html>
