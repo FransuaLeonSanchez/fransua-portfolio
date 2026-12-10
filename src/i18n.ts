@@ -6,7 +6,7 @@ export const ui = {
     title: 'Fransua León Sánchez · Cloud AI Engineer',
     description: 'Fransua León Sánchez, Cloud AI Engineer in Lima: LLM agents, RAG and MLOps in production on GCP, Azure and AWS.',
     nav: { top: 'Home', experience: 'Experience', stack: 'Stack', honors: 'Honors', contact: 'Contact', label: 'Main' },
-    rightNow: 'Right now',
+    rightNow: 'Highlights',
     portraitAlt: 'Portrait of Fransua León Sánchez',
     sections: {
       experience: { title: 'Experience', lede: 'Three years taking AI from notebook to production, now on the platform side of a large company.' },
@@ -33,7 +33,7 @@ export const ui = {
     title: 'Fransua León Sánchez · Cloud AI Engineer',
     description: 'Fransua León Sánchez, Cloud AI Engineer en Lima: agentes LLM, RAG y MLOps en producción sobre GCP, Azure y AWS.',
     nav: { top: 'Inicio', experience: 'Experiencia', stack: 'Stack', honors: 'Premios', contact: 'Contacto', label: 'Principal' },
-    rightNow: 'Ahora mismo',
+    rightNow: 'Destacados',
     portraitAlt: 'Retrato de Fransua León Sánchez',
     sections: {
       experience: { title: 'Experiencia', lede: 'Tres años llevando IA del notebook a producción; hoy, del lado de la plataforma en una gran empresa.' },

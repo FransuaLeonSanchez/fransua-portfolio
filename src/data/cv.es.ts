@@ -7,12 +7,12 @@ export const profile = {
   ...en.profile,
   roles: ['Cloud AI Engineer', 'Ingeniero de Sistemas en la UNI', 'Ingeniero de IA en HYCU', 'Ssr. Cloud Engineer en Alicorp'],
   summary:
-    'Construyo y llevo a producción IA generativa: agentes LLM con LangChain y LangGraph, sistemas RAG y pipelines de MLOps en GCP, Azure y AWS. Hoy lidero iniciativas cloud y la gestión de identidades y accesos de la plataforma GCP en Alicorp.',
+    'Construyo y llevo a producción IA generativa: agentes LLM con LangChain y LangGraph, sistemas RAG y pipelines de MLOps en GCP, AWS y Azure. Hoy lidero iniciativas de IA y cloud, y soy freelance en mis tiempos libres.',
   location: 'Lima, Perú',
   now: [
-    'Liderando dos iniciativas cloud en Alicorp',
-    'Ponente en el XXXIV CLEIN Perú 2026 con GEMA',
-    'Terminando la carrera de IA en Hanyang Cyber University',
+    '+10 premios en hackatones internacionales',
+    '+3 años llevando soluciones de IA y cloud a producción',
+    'Ing. de Sistemas (UNI, Perú) e Ing. de IA (Hanyang, Corea)',
   ],
 }
 

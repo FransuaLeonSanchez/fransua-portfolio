@@ -40,6 +40,7 @@ export default function DecryptText({ text, as: Tag = 'p', trigger = 'inView', d
   const raf = useRef(0)
   const el = useRef<HTMLElement>(null)
   const order = useRef<number[]>([])
+  const done = useRef(false)
 
   const start = () => {
     if (started.current) return
@@ -67,6 +68,47 @@ export default function DecryptText({ text, as: Tag = 'p', trigger = 'inView', d
   }, [])
   useEffect(() => () => { cancelAnimationFrame(raf.current); started.current = false }, [])
 
+  // Hover glitch: once decrypted, the letters under the pointer scramble for a moment.
+  // It writes to the glyph spans directly, so React never re-renders on mouse move.
+  useEffect(() => {
+    const node = el.current
+    if (!node || !matchMedia('(hover: hover)').matches || matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    const until = new Map<HTMLElement, number>() // .dx__s -> when it settles
+    let frame = 0
+    let last = 0
+    const loop = (now: number) => {
+      const swap = now - last > 45
+      if (swap) last = now
+      for (const [s, t] of until) {
+        if (now >= t) {
+          s.textContent = s.previousElementSibling!.textContent // back to the real letter
+          s.style.color = COLOR
+          until.delete(s)
+        } else if (swap) {
+          s.textContent = pick(Math.random() < 0.5 ? UPPER : LOWER)
+          s.style.color = Math.random() < 0.5 ? ACCENT : ACCENT_2
+        }
+      }
+      frame = until.size ? requestAnimationFrame(loop) : 0
+    }
+    const move = (e: PointerEvent) => {
+      if (!done.current) return
+      const now = performance.now()
+      for (const c of node.querySelectorAll<HTMLElement>('.dx__c')) {
+        const r = c.getBoundingClientRect()
+        const s = c.lastElementChild as HTMLElement
+        if (!s.textContent?.trim()) continue // spaces (nbsp) stay put
+        if (Math.hypot(e.clientX - (r.left + r.width / 2), e.clientY - (r.top + r.height / 2)) < r.height * 0.75) {
+          until.set(s, now + 160 + Math.random() * 240)
+        }
+      }
+      if (!frame && until.size) frame = requestAnimationFrame(loop)
+    }
+    node.addEventListener('pointermove', move)
+    return () => { node.removeEventListener('pointermove', move); cancelAnimationFrame(frame) }
+  }, [])
+
+  done.current = progress >= 1
   const N = text.length
   const W = Math.max(11, Math.ceil(N * 0.5) + 1)
   const head = progress * (Math.max(N - 1, 0) + W)

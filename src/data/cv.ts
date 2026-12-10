@@ -2,15 +2,15 @@ export const profile = {
   name: 'Fransua León Sánchez',
   roles: ['Cloud AI Engineer', 'Systems Engineer at UNI', 'Artificial Intelligence Engineer at HYCU', 'Ssr. Cloud Engineer at Alicorp'],
   summary:
-    'I build and ship generative AI to production: LLM agents with LangChain and LangGraph, RAG systems and MLOps pipelines on GCP, Azure and AWS. Today I lead cloud initiatives and identity and access management for the GCP platform at Alicorp.',
+    'I build and ship generative AI to production: LLM agents with LangChain and LangGraph, RAG systems and MLOps pipelines on GCP, AWS and Azure. Today I lead AI and cloud initiatives, and I freelance in my spare time.',
   location: 'Lima, Peru',
   email: 'fransualeon2004@gmail.com',
   github: 'https://github.com/FransuaLeonSanchez',
   linkedin: 'https://www.linkedin.com/in/fransua-leon/',
   now: [
-    'Leading two cloud initiatives at Alicorp',
-    'Speaker at XXXIV CLEIN Perú 2026 with GEMA',
-    'Finishing an AI major at Hanyang Cyber University',
+    '10+ awards in international hackathons',
+    '3+ years shipping AI and cloud solutions to production',
+    'Systems Engineering (UNI, Peru) and AI Engineering (Hanyang, Korea)',
   ],
 }
 
