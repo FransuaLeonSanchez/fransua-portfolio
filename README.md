@@ -77,6 +77,8 @@ The site is hosted on Vercel. Every push to `main` builds and publishes [www.fra
 
 `vercel.json` adds security headers to every response and redirects paths without a trailing slash (`/es` to `/es/`), so each page has one URL. Hashed files in `/_astro/` are already cached for a year by Vercel.
 
+Page speed from real visits (Core Web Vitals) is measured with Vercel Speed Insights (`@vercel/speed-insights`, in `BaseLayout.astro`). It sets no cookies.
+
 ## Using it as a template
 
 Fork it if you like the layout, but replace my content first: `src/data/`, `src/i18n.ts`, everything in `public/img/` and `public/cv/`, `og.png`, the favicon files and `site.webmanifest`, `site` in `astro.config.mjs` and the Sitemap line in `public/robots.txt`. The monkey labels in `Monkeys.astro` and the 404 text are written in place.

@@ -7,6 +7,7 @@ import sansLatin from '@fontsource-variable/zalando-sans/files/zalando-sans-lati
 import monoLatin from '@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2?url'
 import { langPath, ui, type Lang } from '../../i18n'
 import { profile } from '../../data/cv'
+import SpeedInsights from '@vercel/speed-insights/astro'
 
 type Props = {
   lang: Lang
@@ -91,5 +92,6 @@ const ogImageAlt = `${profile.name} · ${profile.roles[0]}`
   <body>
     <div class="grain" aria-hidden="true"></div>
     <slot />
+    <SpeedInsights />
   </body>
 </html>
