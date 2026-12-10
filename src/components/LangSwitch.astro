@@ -1,0 +1,17 @@
+---
+import { langPath, type Lang } from '../i18n'
+const { lang, label } = Astro.props as { lang: Lang; label: string }
+const langs: Lang[] = ['en', 'es']
+---
+<nav class="lang" aria-label={label}>
+  {langs.map((l) => (
+    <a href={langPath[l]} hreflang={l} lang={l} aria-current={l === lang ? 'true' : undefined} data-lang>{l.toUpperCase()}</a>
+  ))}
+</nav>
+
+<script>
+  // keep the reader on the same section when switching language
+  for (const a of document.querySelectorAll<HTMLAnchorElement>('[data-lang]')) {
+    a.addEventListener('click', () => { a.hash = location.hash })
+  }
+</script>

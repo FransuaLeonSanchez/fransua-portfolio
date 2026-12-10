@@ -1,0 +1,35 @@
+{
+  "name": "fransua-portfolio",
+  "version": "1.0.0",
+  "description": "Personal portfolio and CV of a Cloud AI Engineer, in English and Spanish.",
+  "private": true,
+  "author": "Fransua León Sánchez",
+  "homepage": "https://www.fransualeon.com",
+  "type": "module",
+  "engines": {
+    "node": ">=22.23.4"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "astro": "astro"
+  },
+  "dependencies": {
+    "@astrojs/react": "^7.1.9",
+    "@astrojs/sitemap": "^3.7.7",
+    "@fontsource-variable/jetbrains-mono": "^5.3.1",
+    "@fontsource-variable/zalando-sans": "^5.3.1",
+    "@react-three/fiber": "^9.8.2",
+    "astro": "^7.4.14",
+    "r3f-forcegraph": "^1.1.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@types/three": "^0.187.0"
+  }
+}

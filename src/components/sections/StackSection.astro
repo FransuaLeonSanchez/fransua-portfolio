@@ -1,0 +1,13 @@
+---
+import SectionHead from './SectionHead.astro'
+import Stack from '../Stack'
+import { ui, type Lang } from '../../i18n'
+
+const { lang } = Astro.props as { lang: Lang }
+const t = ui[lang]
+---
+
+<section class="section" id="stack">
+  <SectionHead title={t.sections.stack.title} lede={t.sections.stack.lede} />
+  <Stack client:visible lang={lang} />
+</section>

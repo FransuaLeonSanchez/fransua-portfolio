@@ -1,0 +1,34 @@
+---
+import HeroField from '../HeroField'
+import DecryptText from '../DecryptText'
+import Typewriter from '../Typewriter'
+import AsciiPortrait from '../AsciiPortrait'
+import { ui, type Lang } from '../../i18n'
+
+type Props = {
+  lang: Lang
+  profile: { name: string; roles: string[]; summary: string; now: string[] }
+  portrait: string
+}
+const { lang, profile, portrait } = Astro.props
+const t = ui[lang]
+// "First Rest of name" -> two lines
+const nameLines = profile.name.replace(' ', '\n')
+---
+
+<section class="hero">
+  <HeroField client:load className="hero__field" />
+  <div class="hero__inner">
+    <div>
+      <DecryptText client:load as="h1" trigger="appear" duration={1400} text={nameLines} className="hero__name" />
+      <Typewriter client:load words={profile.roles} />
+      <p class="hero__summary">{profile.summary}</p>
+      <ul class="now" aria-label={t.rightNow}>
+        {profile.now.map((item) => <li>{item}</li>)}
+      </ul>
+    </div>
+    <div class="hero__portrait">
+      <AsciiPortrait client:load src={portrait} alt={t.portraitAlt} trigger="view" />
+    </div>
+  </div>
+</section>

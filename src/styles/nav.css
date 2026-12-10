@@ -1,0 +1,31 @@
+/* Fixed top bar: links, language switch and theme toggle. */
+
+/* ---------- nav ---------- */
+.nav {
+  position: fixed; inset: 0 0 auto; z-index: 50;
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 18px var(--pad);
+  mix-blend-mode: difference;
+  color: #fff;
+}
+.nav a { text-decoration: none; }
+.nav :focus-visible { outline-color: #fff; } /* the nav blends with difference: white ink reads on both themes */
+.nav__mark { font-weight: 500; letter-spacing: -0.02em; }
+.nav ul { display: flex; gap: clamp(14px, 3vw, 36px); margin: 0; padding: 0; list-style: none; font-size: 15px; }
+.nav ul a { color: #bdbdbd; }
+.nav ul a:hover { color: #fff; }
+.nav__right { display: flex; align-items: center; gap: clamp(18px, 3vw, 40px); }
+.nav__switches { display: flex; align-items: center; gap: 14px; padding-left: clamp(18px, 3vw, 40px); border-left: 1px solid #555; }
+.lang { display: flex; gap: 2px; font: 400 12px/1 var(--mono); letter-spacing: .04em; }
+.lang a { padding: 6px 5px; color: #8a8a8a; transition: color .15s; }
+.lang a:hover, .lang a[aria-current] { color: #fff; }
+.lang a + a::before { content: '/'; margin-right: 7px; color: #555; }
+.theme-toggle { display: inline-grid; place-items: center; padding: 5px; border: 0; background: none; color: #fff; cursor: pointer; border-radius: 50%; }
+.theme-toggle svg { transition: rotate .5s cubic-bezier(.6,0,.2,1); }
+html.dark .theme-toggle svg { rotate: 180deg; }
+.theme-swapping::view-transition-old(root), .theme-swapping::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+
+@media (max-width: 960px) {
+  .nav ul { display: none; }
+  .nav__switches { border-left: 0; padding-left: 0; }
+}

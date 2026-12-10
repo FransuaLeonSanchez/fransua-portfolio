@@ -1,0 +1,89 @@
+---
+// Document shell: head metadata, saved theme before first paint, fonts, grain overlay.
+import '@fontsource-variable/zalando-sans'
+import '@fontsource-variable/jetbrains-mono'
+import '../../styles/global.css'
+import sansLatin from '@fontsource-variable/zalando-sans/files/zalando-sans-latin-wght-normal.woff2?url'
+import monoLatin from '@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2?url'
+import { langPath, ui, type Lang } from '../../i18n'
+import { profile } from '../../data/cv'
+
+type Props = {
+  lang: Lang
+  title: string
+  description: string
+  /** Indexable pages get canonical, hreflang alternates and og:url; others are noindex. */
+  indexable?: boolean
+  /** Image fetched early by an above-the-fold island. */
+  preloadImage?: string
+  /** Preload the mono font; off for pages that never render mono text (404). */
+  preloadMono?: boolean
+}
+
+const { lang, title, description, indexable = false, preloadImage, preloadMono = true } = Astro.props
+const t = ui[lang]
+const site = Astro.site!
+const abs = (path: string) => new URL(path, site).href
+const ogLocale = { en: 'en_US', es: 'es_PE' } as const
+const ogImageAlt = `${profile.name} · ${profile.roles[0]}`
+---
+
+<html lang={t.htmlLang} class="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#000000" />
+    <script is:inline>
+      // saved theme before first paint; dark on a first visit
+      try {
+        if (localStorage.getItem('theme') === 'light') {
+          document.documentElement.classList.replace('dark', 'light')
+          document.querySelector('meta[name="theme-color"]').content = '#ffffff'
+        }
+      } catch {}
+    </script>
+    <!-- without JS, DecryptText headings show their final text (the ghost layer) -->
+    <noscript><style>[data-decrypt] [data-ghost] { opacity: 1 !important; }</style></noscript>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <link rel="preload" href={sansLatin} as="font" type="font/woff2" crossorigin />
+    {preloadMono && <link rel="preload" href={monoLatin} as="font" type="font/woff2" crossorigin />}
+    {preloadImage && <link rel="preload" href={preloadImage} as="image" type="image/webp" />}
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    {indexable ? (
+      <>
+        <link rel="canonical" href={abs(langPath[lang])} />
+        <link rel="alternate" hreflang="en" href={abs(langPath.en)} />
+        <link rel="alternate" hreflang="es" href={abs(langPath.es)} />
+        <link rel="alternate" hreflang="x-default" href={abs(langPath.en)} />
+        <link rel="sitemap" href="/sitemap-index.xml" />
+      </>
+    ) : (
+      <meta name="robots" content="noindex" />
+    )}
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={profile.name} />
+    <meta property="og:title" content={profile.name} />
+    <meta property="og:description" content={description} />
+    {indexable && <meta property="og:url" content={abs(langPath[lang])} />}
+    <meta property="og:image" content={abs('/og.png')} />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={ogImageAlt} />
+    <meta property="og:locale" content={ogLocale[lang]} />
+    {Object.entries(ogLocale).filter(([l]) => l !== lang).map(([, locale]) => <meta property="og:locale:alternate" content={locale} />)}
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={profile.name} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={abs('/og.png')} />
+    <meta name="twitter:image:alt" content={ogImageAlt} />
+    <slot name="head" />
+  </head>
+  <body>
+    <div class="grain" aria-hidden="true"></div>
+    <slot />
+  </body>
+</html>

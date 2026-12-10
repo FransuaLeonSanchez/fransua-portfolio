@@ -1,0 +1,23 @@
+---
+import SectionHead from './SectionHead.astro'
+import { ui, type Lang } from '../../i18n'
+
+type Job = { role: string; company: string; period: string; place: string; points: readonly string[] }
+const { lang, jobs } = Astro.props as { lang: Lang; jobs: Job[] }
+const t = ui[lang]
+---
+
+<section class="section" id="experience">
+  <SectionHead title={t.sections.experience.title} lede={t.sections.experience.lede} />
+  <ol class="jobs">
+    {jobs.map((job) => (
+      <li class="job">
+        <div class="job__when">{job.period}<span>{job.place}</span></div>
+        <div>
+          <h3>{job.role} <span>{t.at} {job.company}</span></h3>
+          <ul>{job.points.map((p) => <li>{p}</li>)}</ul>
+        </div>
+      </li>
+    ))}
+  </ol>
+</section>

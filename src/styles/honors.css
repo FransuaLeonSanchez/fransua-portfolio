@@ -1,0 +1,29 @@
+/* Honors: table of awards beside a sticky photo panel. */
+
+/* ---------- honors table + photo panel ---------- */
+.honors { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); gap: clamp(24px, 4vw, 56px); align-items: start; }
+.honors__table { width: calc(100% + 32px); margin: 0 -16px; border-collapse: collapse; border-top: 1px solid var(--rule); }
+.honors__table tr { border-bottom: 1px solid var(--rule); transition: background-color .08s linear, color .08s linear; cursor: default; outline: none; }
+.honors__table tr:hover, .honors__table tr:focus-visible { background: var(--invert); color: var(--bg); }
+.honors__table td { padding: 18px 0; color: var(--fg); vertical-align: top; }
+.honors__table tr:hover td, .honors__table tr:focus-visible td { color: var(--bg); }
+.honors__table td:first-child { width: 1%; white-space: nowrap; color: var(--muted); font: 400 12px/1.9 var(--mono); padding-left: 16px; padding-right: 24px; }
+.honors__table td:nth-child(2) { padding-right: 24px; }
+.honors__table td:last-child { text-align: right; color: var(--muted); font-size: 13px; padding-right: 16px; }
+.honors__place { display: block; color: var(--muted); font-size: 13px; }
+.honors__table tr:hover .honors__place, .honors__table tr:focus-visible .honors__place { color: var(--bg); }
+.honors__panel { position: sticky; top: 96px; margin: 0; }
+.honors__frame { aspect-ratio: 3 / 2; border: 1px solid var(--rule); }
+/* 28% faster reveal than the hero, matching pace={0.72} in Honors.tsx */
+.honors__frame .ascii-photo { transition-duration: .72s; }
+.honors__frame .ascii-pre { transition-duration: .65s; }
+.honors__panel figcaption { padding-top: 12px; color: var(--muted); font-size: 14px; display: flex; justify-content: space-between; gap: 16px; }
+.honors__nophoto { color: var(--dim); }
+
+@media (max-width: 960px) {
+  .honors { grid-template-columns: 1fr; }
+  .honors__panel { position: static; order: -1; }
+  .honors__table, .honors__table tbody, .honors__table tr, .honors__table td { display: block; width: 100%; margin: 0; }
+  .honors__table tr { padding: 12px 0; }
+  .honors__table td, .honors__table td:first-child, .honors__table td:last-child { padding: 0 12px; text-align: left; white-space: normal; }
+}

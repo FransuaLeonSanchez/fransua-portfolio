@@ -1,0 +1,10 @@
+---
+// Section heading: decrypting title plus an optional lede.
+import DecryptText from '../DecryptText'
+
+const { title, lede } = Astro.props as { title: string; lede?: string }
+---
+<div class="section__head">
+  <DecryptText client:visible as="h2" text={title} className="section__title" />
+  {lede && <p class="section__lede">{lede}</p>}
+</div>

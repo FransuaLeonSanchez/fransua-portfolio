@@ -1,0 +1,14 @@
+---
+import SectionHead from './SectionHead.astro'
+import Honors from '../Honors'
+import type { Honor } from '../../data/cv'
+import { ui, type Lang } from '../../i18n'
+
+const { lang, items } = Astro.props as { lang: Lang; items: Honor[] }
+const t = ui[lang]
+---
+
+<section class="section" id="honors">
+  <SectionHead title={t.sections.honors.title} lede={t.sections.honors.lede} />
+  <Honors client:visible items={items} noPhoto={t.noPhoto} />
+</section>

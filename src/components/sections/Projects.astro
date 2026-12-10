@@ -1,0 +1,19 @@
+---
+import SectionHead from './SectionHead.astro'
+import { ui, type Lang } from '../../i18n'
+
+type Project = { name: string; url: string; text: string }
+const { lang, items } = Astro.props as { lang: Lang; items: Project[] }
+---
+
+<section class="section" id="projects">
+  <SectionHead title={ui[lang].sections.projects.title} />
+  <ul class="rows">
+    {items.map((p) => (
+      <li>
+        <a href={p.url} rel="noopener">{p.name}</a>
+        <p>{p.text}</p>
+      </li>
+    ))}
+  </ul>
+</section>

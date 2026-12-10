@@ -1,0 +1,35 @@
+---
+// One-page CV, composed from sections; rendered for each language.
+import BaseLayout from './layout/BaseLayout.astro'
+import PersonJsonLd from './layout/PersonJsonLd.astro'
+import Nav from './layout/Nav.astro'
+import Hero from './sections/Hero.astro'
+import Experience from './sections/Experience.astro'
+import StackSection from './sections/StackSection.astro'
+import HonorsSection from './sections/HonorsSection.astro'
+import Projects from './sections/Projects.astro'
+import Education from './sections/Education.astro'
+import Footer from './Footer.astro'
+import * as cvEn from '../data/cv'
+import * as cvEs from '../data/cv.es'
+import { ui, type Lang } from '../i18n'
+
+const { lang } = Astro.props as { lang: Lang }
+const t = ui[lang]
+const { profile, experience, honors, projects, education } = lang === 'es' ? cvEs : cvEn
+const portrait = '/img/fransua.webp'
+---
+
+<BaseLayout lang={lang} title={t.title} description={t.description} indexable preloadImage={portrait}>
+  <PersonJsonLd slot="head" lang={lang} />
+  <Nav lang={lang} />
+  <main id="top">
+    <Hero lang={lang} profile={profile} portrait={portrait} />
+    <Experience lang={lang} jobs={experience} />
+    <StackSection lang={lang} />
+    <HonorsSection lang={lang} items={honors} />
+    <Projects lang={lang} items={projects} />
+    <Education lang={lang} items={education} />
+  </main>
+  <Footer lang={lang} />
+</BaseLayout>

@@ -1,0 +1,25 @@
+---
+// schema.org Person built from the CV data of the current language.
+import * as cvEn from '../../data/cv'
+import * as cvEs from '../../data/cv.es'
+import { langPath, type Lang } from '../../i18n'
+
+const { lang } = Astro.props as { lang: Lang }
+const { profile, experience, education } = lang === 'es' ? cvEs : cvEn
+const locality = profile.location.split(',')[0]!.trim()
+
+const person = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: profile.name,
+  jobTitle: profile.roles[0],
+  url: new URL(langPath[lang], Astro.site).href,
+  image: new URL('/img/fransua.webp', Astro.site).href,
+  sameAs: [profile.github, profile.linkedin],
+  address: { '@type': 'PostalAddress', addressLocality: locality, addressCountry: 'PE' },
+  worksFor: { '@type': 'Organization', name: experience[0]!.company },
+  // "School, Country" -> "School"
+  alumniOf: education.map((e) => ({ '@type': 'CollegeOrUniversity', name: e.school.split(',')[0]!.trim() })),
+}
+---
+<script type="application/ld+json" set:html={JSON.stringify(person)} />

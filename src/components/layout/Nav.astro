@@ -1,0 +1,30 @@
+---
+// Top bar: short name, section links, language and theme switches.
+import LangSwitch from '../LangSwitch.astro'
+import ThemeToggle from '../ThemeToggle.astro'
+import { profile } from '../../data/cv'
+import { ui, type Lang } from '../../i18n'
+
+const { lang } = Astro.props as { lang: Lang }
+const t = ui[lang]
+// first name and first surname, e.g. "Fransua León"
+const shortName = profile.name.split(' ').slice(0, 2).join(' ')
+---
+
+<header class="nav">
+  <a class="nav__mark" href="#top">{shortName}</a>
+  <div class="nav__right">
+    <nav aria-label={t.nav.label}>
+      <ul>
+        <li><a href="#experience">{t.nav.experience}</a></li>
+        <li><a href="#stack">{t.nav.stack}</a></li>
+        <li><a href="#honors">{t.nav.honors}</a></li>
+        <li><a href="#contact">{t.nav.contact}</a></li>
+      </ul>
+    </nav>
+    <div class="nav__switches">
+      <LangSwitch lang={lang} label={t.switches.lang} />
+      <ThemeToggle label={t.switches.theme} />
+    </div>
+  </div>
+</header>

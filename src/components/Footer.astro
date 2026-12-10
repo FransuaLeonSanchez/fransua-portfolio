@@ -1,0 +1,160 @@
+---
+// Site footer, the #contact target: pixel cat, a short note, contact links and the build date.
+// Tortu the turtle paces along its top edge; clicking it makes it talk (script below).
+import { profile } from '../data/cv'
+import { ui, type Lang } from '../i18n'
+import Monkeys from './Monkeys.astro'
+
+interface Props {
+  lang: Lang
+}
+
+const { lang } = Astro.props
+const copy = ui[lang].footer
+
+const builtAt = new Date()
+const builtLabel = builtAt.toLocaleDateString(copy.locale, {
+  timeZone: 'America/Lima',
+  year: 'numeric',
+  month: 'short',
+  day: 'numeric',
+})
+
+// the visible part of a profile URL: github.com/name -> "name", linkedin.com/in/name/ -> "in/name"
+const shortPath = (href: string) => new URL(href).pathname.slice(1).replace(/\/$/, '')
+
+const ICON_GITHUB =
+  'M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.53-1.33-1.28-1.69-1.28-1.69-1.04-.71.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.76 2.7 1.25 3.36.96.1-.75.4-1.25.73-1.54-2.56-.29-5.25-1.28-5.25-5.68 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.41-2.7 5.38-5.26 5.67.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5Z'
+const ICON_LINKEDIN =
+  'M20.45 20.45h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28ZM5.34 7.43a2.06 2.06 0 1 1 0-4.13 2.06 2.06 0 0 1 0 4.13ZM7.12 20.45H3.56V9h3.56v11.45ZM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0Z'
+
+const socials = [
+  { href: profile.github, icon: ICON_GITHUB, text: `@${shortPath(profile.github)}` },
+  { href: profile.linkedin, icon: ICON_LINKEDIN, text: shortPath(profile.linkedin) },
+]
+---
+
+<footer id="contact" class="colophon" data-tortu={JSON.stringify({ lines: copy.lines, shy: copy.shy })}>
+  <div class="colophon-track">
+    <button type="button" class="pet" aria-label={copy.poke}>
+      <span class="pet-sprite"><img src="/footer/turtle.svg" width="26" height="26" alt="" loading="lazy" decoding="async" /></span>
+    </button>
+    <div class="pet-bubble">
+      <p class="pet-bubble-text" role="status" aria-live="polite"></p>
+    </div>
+  </div>
+  <div class="colophon-body">
+    <span class="colophon-cat" role="img" aria-label={copy.catAlt}>
+      <img class="cat-for-dark" src="/footer/cat-dark.gif" width="90" height="90" alt="" loading="lazy" decoding="async" />
+      <img class="cat-for-light" src="/footer/cat.gif" width="90" height="90" alt="" loading="lazy" decoding="async" />
+    </span>
+    <div class="colophon-copy">
+      <p>{copy.note}</p>
+      <p class="colophon-links">
+        {socials.map(({ href, icon, text }) => (
+          <a href={href} rel="me noopener">
+            <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d={icon} /></svg>
+            {text}
+          </a>
+        ))}
+        <a href={`mailto:${profile.email}`}>{profile.email}</a>
+      </p>
+      <p class="colophon-stamp">{copy.updated} <Monkeys lang={lang}><time datetime={builtAt.toISOString()}>{builtLabel}</time></Monkeys></p>
+    </div>
+  </div>
+</footer>
+
+<script>
+  // Tortu's behaviour: a line per click, a sulk in its shell after a burst of clicks,
+  // and a procession of turtles when someone types the word "turtle".
+  const footer = document.getElementById('contact')!
+  const track = footer.querySelector<HTMLElement>('.colophon-track')!
+  const pet = track.querySelector<HTMLButtonElement>('.pet')!
+  const bubble = track.querySelector<HTMLElement>('.pet-bubble')!
+  const bubbleText = bubble.querySelector<HTMLElement>('.pet-bubble-text')!
+  const { lines, shy } = JSON.parse(footer.dataset.tortu!) as { lines: string[]; shy: string }
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches
+
+  const SHOW_MS = 3200 // a line stays up this long...
+  const RECHECK_MS = 600 // ...and longer while the bubble is hovered or holds focus
+  const GAP_PX = 8 // between Tortu and its bubble
+  const BURST = 7 // this many clicks...
+  const BURST_WINDOW_MS = 5000 // ...this close together...
+  const SULK_MS = 8000 // ...and Tortu ignores clicks for this long
+  const SECRET = 'turtle'
+  const VISITORS = 7
+
+  // ---------- the speech bubble ----------
+  let quietTimer = 0
+  function quiet() {
+    bubble.classList.remove('is-open')
+    pet.classList.remove('is-resting')
+  }
+  function quietIn(ms: number) {
+    window.clearTimeout(quietTimer)
+    quietTimer = window.setTimeout(quietUnlessHeld, ms)
+  }
+  // a pointer resting on the bubble, or focus inside it, keeps it open
+  function quietUnlessHeld() {
+    if (bubble.matches(':hover, :focus-within')) quietIn(RECHECK_MS)
+    else quiet()
+  }
+  function say(text: string) {
+    pet.classList.add('is-resting') // stop first, so the measurement below is where it stays
+    const lane = track.getBoundingClientRect()
+    const body = pet.getBoundingClientRect()
+    const fromLeft = body.left - lane.left
+    // open toward the wider side: rightwards from the left half, leftwards from the right half
+    const opensLeft = fromLeft >= lane.width / 2
+    bubble.classList.toggle('is-flipped', opensLeft)
+    bubble.style.left = opensLeft ? '' : `${fromLeft + body.width + GAP_PX}px`
+    bubble.style.right = opensLeft ? `${lane.width - fromLeft + GAP_PX}px` : ''
+    bubbleText.textContent = text
+    bubble.classList.add('is-open')
+    quietIn(SHOW_MS)
+  }
+
+  // ---------- clicks ----------
+  let nextLine = 0
+  let clickTimes: number[] = []
+  let sulkUntil = 0
+  pet.addEventListener('click', () => {
+    const at = Date.now()
+    if (at < sulkUntil) return
+    clickTimes = clickTimes.filter((t) => at - t <= BURST_WINDOW_MS)
+    clickTimes.push(at)
+    if (clickTimes.length < BURST) {
+      say(lines[nextLine++ % lines.length]!)
+      return
+    }
+    clickTimes = []
+    sulkUntil = at + SULK_MS
+    pet.classList.add('is-hiding')
+    say(shy)
+    window.setTimeout(() => pet.classList.remove('is-hiding'), SULK_MS)
+  })
+
+  // ---------- the "turtle" procession ----------
+  function procession() {
+    for (let i = 0; i < VISITORS; i++) {
+      const visitor = document.createElement('span')
+      visitor.className = 'pet-visitor'
+      visitor.style.animationDelay = `${i / 2}s`
+      const sprite = document.createElement('span')
+      sprite.className = 'pet-sprite'
+      sprite.append(Object.assign(document.createElement('img'), { src: '/footer/turtle.svg', width: 22, height: 22, alt: '' }))
+      visitor.append(sprite)
+      visitor.addEventListener('animationend', () => visitor.remove())
+      track.append(visitor)
+    }
+  }
+  let typedTail = ''
+  window.addEventListener('keydown', (event) => {
+    if (calm) return
+    const where = event.target
+    // typing into a field (or a canvas game) is not a request for turtles
+    if (where instanceof Element && where.matches('input, textarea, select, canvas, [contenteditable]')) return
+    typedTail = (typedTail + event.key.toLowerCase()).slice(-SECRET.length)
+    if (typedTail === SECRET) procession()
+  })
+</script>
