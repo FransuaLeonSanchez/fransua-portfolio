@@ -141,7 +141,7 @@ export function loadImage(src: string) {
       const img = new Image()
       img.decoding = 'async'
       img.onload = () => resolve(img)
-      img.onerror = reject
+      img.onerror = (e) => { loaded.delete(src); reject(e) } // a failed load can be retried
       img.src = src
     })
     loaded.set(src, p)

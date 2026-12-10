@@ -53,6 +53,14 @@ a:hover { text-decoration-color: currentColor; text-underline-offset: 0.26em; }
 :focus-visible { outline: 1px solid var(--fg); outline-offset: 3px; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
+/* ---------- DecryptText: final text as an invisible ghost, the animated glyph on top ---------- */
+.dx { position: relative; margin: 0; white-space: pre-wrap; overflow-wrap: break-word; }
+.dx__w { display: inline-block; white-space: nowrap; vertical-align: top; }
+.dx__c { display: inline-block; position: relative; }
+.dx__g { opacity: 0; user-select: none; pointer-events: none; white-space: pre; }
+/* idle state (server render, before the first frame); the island sets opacity and colour while it runs */
+.dx__s { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; opacity: 0; color: color-mix(in srgb, currentColor 20%, transparent); }
+
 /* ---------- film grain ---------- */
 .grain {
   position: fixed; inset: -50%; z-index: 30; pointer-events: none;

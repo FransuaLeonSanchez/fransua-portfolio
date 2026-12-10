@@ -15,6 +15,8 @@ export default defineConfig({
         defaultLocale: 'en',
         locales: { en: 'en', es: 'es' },
       },
+      // build date, the same one the footer shows as "Site updated"
+      lastmod: new Date(),
     }),
   ],
 });

@@ -1,12 +1,13 @@
 ---
 import BaseLayout from '../components/layout/BaseLayout.astro'
 import { profile } from '../data/cv'
+import { langPath, ui } from '../i18n'
 ---
 
 <BaseLayout lang="en" title={`404 · ${profile.name}`} description="Page not found." preloadMono={false}>
   <main class="section">
     <h1 class="section__title">404</h1>
     <p class="section__lede">This page does not exist. <span lang="es">Esta página no existe.</span></p>
-    <p><a href="/">← {profile.name}</a></p>
+    <p><a href={langPath.en}>← {ui.en.nav.top}</a> · <a href={langPath.es} lang="es" hreflang="es">← {ui.es.nav.top}</a></p>
   </main>
 </BaseLayout>

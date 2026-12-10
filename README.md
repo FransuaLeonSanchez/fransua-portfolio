@@ -26,6 +26,7 @@ npm install
 npm run dev       # http://localhost:4321
 npm run build     # static site in dist/
 npm run preview   # serve dist/ locally
+npm run check     # type-check .astro, .ts and .tsx files
 ```
 
 ## Edit the content
@@ -47,7 +48,8 @@ Everything written on the page lives in `src/data/` and `src/i18n.ts`, so most c
 - **three.js** with `@react-three/fiber` and `r3f-forcegraph` for the stack graph (`src/components/brain/`). Nodes are kept on the surface of a sphere by a custom force and linked by arcs.
 - **Theme**: CSS custom properties in `src/styles/global.css`. An inline script applies the saved theme before the first paint, and the canvases repaint on the `themechange` event.
 - **ASCII renderer** in `src/lib/ascii.ts`: turns a photo into tone, detail and edge characters, then cross-fades to the real image.
-- **SEO**: canonical and `hreflang` links, Open Graph and Twitter cards (`public/og.png`), JSON-LD `Person` data built from the CV, a sitemap from `@astrojs/sitemap` and `public/robots.txt`.
+- **SEO**: canonical and `hreflang` links, Open Graph and Twitter cards (`public/og.png`), JSON-LD `Person` data built from the CV, a sitemap from `@astrojs/sitemap` (with the build date as `lastmod`) and `public/robots.txt`.
+- **Failure modes**: without JavaScript the headings show their final text; if WebGL is missing or the three.js chunk fails to load, the Stack keeps its skill list and drops the graph; a photo that fails to load keeps its ASCII placeholder and is retried on the next hover. Unknown URLs get `src/pages/404.astro`.
 
 ```
 src/
@@ -66,3 +68,5 @@ public/         images, icons, social card, robots.txt, footer assets
 ## Deployment
 
 The site is hosted on Vercel. Every push to `main` builds and publishes [www.fransualeon.com](https://www.fransualeon.com).
+
+`vercel.json` adds security headers to every response and redirects paths without a trailing slash (`/es` to `/es/`), so each page has one URL. Hashed files in `/_astro/` are already cached for a year by Vercel.

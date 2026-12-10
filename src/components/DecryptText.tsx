@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type CSSProperties, type ElementType, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ElementType, type ReactNode } from 'react'
 
 // "Decrypt" text: a sliding window resolves each char UPPER -> lower -> final,
 // in random order, with a two-tone flicker.
@@ -8,10 +8,7 @@ const COLOR = 'currentColor'
 const ACCENT = 'color-mix(in srgb, currentColor 20%, transparent)'
 const ACCENT_2 = 'var(--muted)'
 
-const ROOT_STYLE: CSSProperties = { position: 'relative', margin: 0, whiteSpace: 'pre-wrap', overflowWrap: 'break-word' }
-const WORD_STYLE: CSSProperties = { display: 'inline-block', whiteSpace: 'nowrap', verticalAlign: 'top' }
-const CELL_STYLE: CSSProperties = { display: 'inline-block', position: 'relative' }
-const GHOST_STYLE: CSSProperties = { opacity: 0, userSelect: 'none', pointerEvents: 'none', whiteSpace: 'pre' }
+// layout lives in base.css (.dx*): only the animating glyph carries an inline style
 
 const pick = (s: string) => s[Math.floor(Math.random() * s.length)]
 const isSpace = (c: string) => c === ' ' || c === '\t'
@@ -84,9 +81,9 @@ export default function DecryptText({ text, as: Tag = 'p', trigger = 'inView', d
     const shown = isSpace(ch) || done || idle ? ch : local > 0.6 ? pick(LOWER) : pick(UPPER)
     const c = done ? COLOR : idle ? ACCENT : (Math.floor(now / 120) + i * 7) % 2 === 0 ? ACCENT : ACCENT_2
     return (
-      <span key={i} style={CELL_STYLE}>
-        <span style={GHOST_STYLE} data-ghost>{glyph(ch)}</span>
-        <span style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', opacity: Math.min(1, local * 3), color: c }}>
+      <span key={i} className="dx__c">
+        <span className="dx__g">{glyph(ch)}</span>
+        <span className="dx__s" style={idle ? undefined : { opacity: Math.min(1, local * 3), color: c }}>
           {glyph(shown)}
         </span>
       </span>
@@ -97,7 +94,7 @@ export default function DecryptText({ text, as: Tag = 'p', trigger = 'inView', d
   let word: ReactNode[] = []
   let w = 0
   const flush = () => {
-    if (word.length) out.push(<span key={`w${w++}`} style={WORD_STYLE}>{word}</span>)
+    if (word.length) out.push(<span key={`w${w++}`} className="dx__w">{word}</span>)
     word = []
   }
   ;[...text].forEach((ch, i) => {
@@ -108,7 +105,7 @@ export default function DecryptText({ text, as: Tag = 'p', trigger = 'inView', d
   flush()
 
   return (
-    <Tag ref={el} aria-label={text} className={className} style={ROOT_STYLE} data-decrypt>
+    <Tag ref={el} aria-label={text} className={className ? `dx ${className}` : 'dx'}>
       <span aria-hidden="true">{out}</span>
     </Tag>
   )

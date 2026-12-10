@@ -32,7 +32,7 @@
   font-size: clamp(52px, 7.2vw, 112px);
   line-height: 0.9;
   letter-spacing: -0.05em;
-  margin: 0 0 40px;
+  margin: 0;
 }
 .typewriter {
   height: 1.4em; margin: 0 0 28px;

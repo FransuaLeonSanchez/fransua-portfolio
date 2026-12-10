@@ -1,7 +1,15 @@
-import { lazy, memo, Suspense, useEffect, useRef, useState, type RefObject } from 'react'
+import { Component, lazy, memo, Suspense, useEffect, useRef, useState, type ReactNode, type RefObject } from 'react'
 import type { GraphNode } from '../../data/skills'
 
 const BrainCanvas = lazy(() => import('../brain/BrainCanvas'))
+
+/** No WebGL, or the three.js chunk failed to load (e.g. an old tab after a deploy): drop the graph, keep the list. */
+class Optional extends Component<{ children: ReactNode }, { failed: boolean }> {
+  state = { failed: false }
+  static getDerivedStateFromError() { return { failed: true } }
+  componentDidCatch(error: unknown) { console.warn('Stack graph disabled:', error) }
+  render() { return this.state.failed ? null : this.props.children }
+}
 
 type Props = {
   nodes: GraphNode[]
@@ -19,9 +27,11 @@ function GraphScene(props: Props) {
   return (
     <div className="stack__scene" aria-hidden="true">
       {mounted && (
-        <Suspense fallback={null}>
-          <BrainCanvas {...props} calloutRef={calloutRef} />
-        </Suspense>
+        <Optional>
+          <Suspense fallback={null}>
+            <BrainCanvas {...props} calloutRef={calloutRef} />
+          </Suspense>
+        </Optional>
       )}
       <div ref={calloutRef} className="scene-callout" hidden>
         <span className="scene-callout-dot" />
