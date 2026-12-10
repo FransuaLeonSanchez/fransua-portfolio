@@ -1,0 +1,85 @@
+---
+// Two monkeys hanging by their tails from the end of the text they wrap (the footer's date), so they
+// follow it whatever its length. Hover swings them higher, a click gives them a big swing.
+// Every December 10 (Lima time) they swing higher and send up hearts.
+import type { Lang } from '../i18n'
+const { lang } = Astro.props as { lang: Lang }
+const label = {
+  en: { mono: 'Swing Mono, the monkey', pink: 'Swing Rosita, the little monkey with a pink bow' },
+  es: { mono: 'Columpiar a Mono, el monito', pink: 'Columpiar a Rosita, la monita del lacito rosa' },
+}[lang]
+---
+
+<span class="hang"><slot /><button type="button" class="hang__mono" aria-label={label.mono}>
+    <span class="hang__vine"></span><img src="/img/monkey.svg" width="26" height="26" alt="" loading="lazy" decoding="async" />
+  </button><button type="button" class="hang__mono hang__mono--pink" aria-label={label.pink}>
+    <span class="hang__vine"></span><img src="/img/monkey-bow.svg" width="19" height="19" alt="" loading="lazy" decoding="async" />
+  </button></span>
+
+<style>
+  /* the swing amplitude is a typed property so it can ease up and down while the swing keeps going */
+  @property --amp { syntax: '<angle>'; inherits: true; initial-value: 9deg; }
+  .hang { position: relative; display: inline-block; --amp: 9deg; }
+  .hang.is-special { --amp: 20deg; }
+  /* each monkey hangs by the tip of its tail (top-left of the drawing) from the last characters;
+     both share one rhythm, so they swing together */
+  .hang__mono {
+    --w: 26px; --len: 6px;
+    position: absolute; top: calc(100% - 3px); right: 26px; width: var(--w); padding: 0; border: 0; background: none; cursor: pointer;
+    transform-origin: calc(var(--w) * 0.22) 0; animation: hang-swing 1.2s ease-in-out infinite alternate both;
+    animation-delay: -0.6s; transition: --amp 0.5s ease-out;
+  }
+  .hang__mono--pink { --w: 19px; --len: 14px; right: 2px; }
+  .hang__mono:hover, .hang__mono:focus-visible { --amp: 22deg; }
+  .hang__mono.is-boing { --amp: 34deg; transition-duration: 0.15s; }
+  .hang__vine { display: block; width: 1px; height: var(--len); margin-left: calc(var(--w) * 0.22); background: var(--muted); opacity: 0.7; }
+  .hang__mono img { display: block; width: var(--w); height: var(--w); max-width: none; margin-top: -2px; }
+  :global(.hang__heart) { position: absolute; top: calc(100% + 4px); color: #ec407a; font-size: 13px; pointer-events: none; animation: hang-heart 1.8s ease-out forwards; }
+
+  @keyframes hang-swing { from { rotate: calc(var(--amp) * -1); } to { rotate: var(--amp); } }
+  @keyframes hang-heart { from { opacity: 0; translate: 0 0; scale: 0.6; } 20% { opacity: 1; } to { opacity: 0; translate: var(--dx) -46px; scale: 1.1; } }
+  @media (prefers-reduced-motion: reduce) {
+    .hang__mono { animation: none; }
+    :global(.hang__heart) { display: none; }
+  }
+</style>
+
+<script>
+  const hang = document.querySelector<HTMLElement>('.hang')
+  if (hang) {
+    // December 10 in Lima, whatever the visitor's time zone; #10dic previews it on any day
+    const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Lima', month: '2-digit', day: '2-digit' }).format(new Date())
+    const special = today === '12-10' || location.hash === '#10dic'
+    hang.classList.toggle('is-special', special)
+
+    const hearts = (n: number) => {
+      for (let k = 0; k < n; k++) {
+        const h = Object.assign(document.createElement('span'), { className: 'hang__heart', textContent: '♥' })
+        h.style.right = `${Math.random() * 44}px`
+        h.style.setProperty('--dx', `${(Math.random() - 0.5) * 30}px`)
+        h.style.animationDelay = `${k * 0.18}s`
+        h.addEventListener('animationend', () => h.remove())
+        hang.append(h)
+      }
+    }
+
+    for (const btn of hang.querySelectorAll<HTMLButtonElement>('.hang__mono')) {
+      btn.addEventListener('click', () => {
+        // a big swing for a moment, then the amplitude eases back; the swing itself never restarts
+        btn.classList.add('is-boing')
+        clearTimeout(Number(btn.dataset.t))
+        btn.dataset.t = String(setTimeout(() => btn.classList.remove('is-boing'), 1200))
+        if (special) hearts(5)
+      })
+    }
+
+    // on the day, hearts float up by themselves the first time the footer comes into view
+    if (special) {
+      new IntersectionObserver((entries, io) => {
+        if (!entries[0]!.isIntersecting) return
+        io.disconnect()
+        setTimeout(() => hearts(7), 600)
+      }, { threshold: 1 }).observe(hang)
+    }
+  }
+</script>

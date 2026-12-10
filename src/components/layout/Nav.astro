@@ -1,30 +1,70 @@
 ---
-// Top bar: short name, section links, language and theme switches.
+// Navigation: the name (back to the page root) and the switches at the top, and a
+// docs-style index of every section on the right edge.
 import LangSwitch from '../LangSwitch.astro'
 import ThemeToggle from '../ThemeToggle.astro'
 import { profile } from '../../data/cv'
-import { ui, type Lang } from '../../i18n'
+import { langPath, ui, type Lang } from '../../i18n'
 
 const { lang } = Astro.props as { lang: Lang }
 const t = ui[lang]
 // first name and first surname, e.g. "Fransua León"
 const shortName = profile.name.split(' ').slice(0, 2).join(' ')
+// page order
+const sections = [
+  { href: '#top', label: t.nav.top },
+  { href: '#experience', label: t.nav.experience },
+  { href: '#stack', label: t.nav.stack },
+  { href: '#honors', label: t.nav.honors },
+  { href: '#projects', label: t.sections.projects.title },
+  { href: '#education', label: t.sections.education.title },
+  { href: '#contact', label: t.nav.contact },
+]
 ---
 
 <header class="nav">
-  <a class="nav__mark" href="#top">{shortName}</a>
-  <div class="nav__right">
-    <nav aria-label={t.nav.label}>
-      <ul>
-        <li><a href="#experience">{t.nav.experience}</a></li>
-        <li><a href="#stack">{t.nav.stack}</a></li>
-        <li><a href="#honors">{t.nav.honors}</a></li>
-        <li><a href="#contact">{t.nav.contact}</a></li>
-      </ul>
-    </nav>
-    <div class="nav__switches">
-      <LangSwitch lang={lang} label={t.switches.lang} />
-      <ThemeToggle label={t.switches.theme} />
-    </div>
+  <a class="nav__mark" href={langPath[lang]} data-home>{shortName}</a>
+  <div class="nav__switches">
+    <LangSwitch lang={lang} label={t.switches.lang} />
+    <ThemeToggle label={t.switches.theme} />
   </div>
 </header>
+
+<nav class="rail" aria-label={t.nav.label}>
+  <ul>
+    {sections.map((s) => <li><a href={s.href} data-spy><span class="rail__label">{s.label}</span><i aria-hidden="true"></i></a></li>)}
+  </ul>
+</nav>
+
+<script>
+  const root = document.documentElement
+
+  // the name goes to the page root: already there, scroll up and drop the #hash
+  document.querySelector<HTMLAnchorElement>('[data-home]')?.addEventListener('click', (e) => {
+    if (new URL((e.currentTarget as HTMLAnchorElement).href).pathname !== location.pathname) return
+    e.preventDefault()
+    history.replaceState(null, '', location.pathname)
+    scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })
+  })
+
+  // scroll spy: the section crossing the middle of the screen marks its line
+  const links = [...document.querySelectorAll<HTMLAnchorElement>('a[data-spy]')]
+  const targets = links.map((a) => document.getElementById(a.hash.slice(1))).filter((el): el is HTMLElement => !!el)
+  const seen = new Map<string, boolean>()
+  const mark = () => {
+    // the footer is too short to reach the middle band: the page end selects it
+    const atEnd = innerHeight + scrollY >= root.scrollHeight - 4
+    // #top wraps every section, so the last one in view wins
+    const current = atEnd ? targets.at(-1)?.id : (targets.filter((el) => seen.get(el.id)).pop() ?? targets[0])?.id
+    for (const a of links) {
+      if (a.hash === '#' + current) a.setAttribute('aria-current', 'true')
+      else a.removeAttribute('aria-current')
+    }
+  }
+  const io = new IntersectionObserver((entries) => {
+    for (const e of entries) seen.set(e.target.id, e.isIntersecting)
+    mark()
+  }, { rootMargin: '-45% 0px -54% 0px' })
+  for (const el of targets) io.observe(el)
+  addEventListener('scroll', mark, { passive: true })
+</script>

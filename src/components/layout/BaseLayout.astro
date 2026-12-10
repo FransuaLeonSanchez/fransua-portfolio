@@ -34,6 +34,12 @@ const ogImageAlt = `${profile.name} · ${profile.roles[0]}`
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#000000" />
     <script is:inline>
+      // English by default. Only a language the visitor picked in the switch is remembered
+      // (never guessed from the browser or IP, per Google's guidance); crawlers store
+      // nothing, so they always get /.
+      try {
+        if (location.pathname === '/' && localStorage.getItem('lang') === 'es') location.replace('/es/' + location.hash)
+      } catch {}
       // saved theme before first paint; dark on a first visit
       try {
         if (localStorage.getItem('theme') === 'light') {

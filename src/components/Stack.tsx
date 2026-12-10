@@ -6,8 +6,8 @@ import SkillList from './stack/SkillList'
 import { highlighter } from './stack/highlight'
 import '../styles/stack.css'
 
-// Skills list beside the 3D graph: hovering either side
-// highlights the same node in the other.
+// Skills list beside the 3D graph: hovering either side previews a node and its
+// first-level relations in both; a click (list or graph) pins them.
 export default function Stack({ lang = 'en' }: { lang?: Lang }) {
   const nodes = useMemo(() => graphNodes.map((n) => (lang === 'es' && n.es ? { ...n, title: n.es } : n)), [lang])
   const focusRef = useRef<string | null>(null)
@@ -19,11 +19,12 @@ export default function Stack({ lang = 'en' }: { lang?: Lang }) {
 
   const onHover = useCallback((id: string | null) => setCanvasHover(id), [])
   const onSelect = useCallback((id: string) => setSelected((s) => (s === id ? null : id)), [])
-  const isOn = useMemo(() => highlighter(active, graphEdges), [active])
+  const lit = useMemo(() => highlighter(active, graphEdges), [active])
+  const ctx = useMemo(() => ({ lit, selected, setFocus, onSelect }), [lit, selected, onSelect])
 
   return (
     <div className="stack">
-      <SkillList nodes={nodes} lang={lang} isOn={isOn} setFocus={setFocus} />
+      <SkillList nodes={nodes} lang={lang} ctx={ctx} />
       <GraphScene nodes={nodes} edges={graphEdges} focusRef={focusRef} onHover={onHover} onSelect={onSelect} />
     </div>
   )

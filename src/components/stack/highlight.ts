@@ -4,16 +4,25 @@ type Edge = { from: string; to: string }
 export const isPlace = (id: string) => id.startsWith('role:') || id.startsWith('school:')
 
 /**
- * Which list chips light up for the active node. A place lights only itself;
- * a skill lights itself, its neighbour skills and the places it was used at.
+ * First-level relations of the active node, shared by the list and the graph.
+ * A place brings its skills but never another place; a skill brings every neighbour
+ * (related skills and the places it was used at).
  */
-export function highlighter(active: string | null, edges: readonly Edge[]): (id: string) => boolean {
-  if (!active) return () => false
-  if (isPlace(active)) return (id) => id === active
-  const lit = new Set([active])
+export function related(active: string | null, edges: readonly Edge[]): Set<string> {
+  const out = new Set<string>()
+  if (!active) return out
+  const place = isPlace(active)
   for (const e of edges) {
-    if (e.from === active) lit.add(e.to)
-    else if (e.to === active) lit.add(e.from)
+    const other = e.from === active ? e.to : e.to === active ? e.from : null
+    if (other && !(place && isPlace(other))) out.add(other)
   }
-  return (id) => lit.has(id)
+  return out
+}
+
+export type Lit = 'focus' | 'rel' | undefined
+
+/** How each list chip is lit: the active node itself, one of its relations, or not at all. */
+export function highlighter(active: string | null, edges: readonly Edge[]): (id: string) => Lit {
+  const rel = related(active, edges)
+  return (id) => (id === active ? 'focus' : rel.has(id) ? 'rel' : undefined)
 }

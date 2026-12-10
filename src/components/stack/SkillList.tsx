@@ -1,12 +1,12 @@
 import type { Lang } from '../../i18n'
 import { clusters, stackText, VISIBLE_PER_CLUSTER, type GraphNode } from '../../data/skills'
-import Chip, { type SetFocus } from './Chip'
+import { chipFor, type ChipCtx } from './Chip'
 import MoreChips from './MoreChips'
 
-type Props = { nodes: GraphNode[]; lang: Lang; isOn: (id: string) => boolean; setFocus: SetFocus }
+type Props = { nodes: GraphNode[]; lang: Lang; ctx: ChipCtx }
 
 /** Skills grouped by cluster (the rest of each group behind a "+k" chip), then the places. */
-export default function SkillList({ nodes, lang, isOn, setFocus }: Props) {
+export default function SkillList({ nodes, lang, ctx }: Props) {
   const t = stackText[lang]
   const places = nodes.filter((n) => n.tier === 1)
   return (
@@ -21,9 +21,9 @@ export default function SkillList({ nodes, lang, isOn, setFocus }: Props) {
           <div key={c.id} className="stack__group">
             <h3>{label}</h3>
             <ul>
-              {skills.slice(0, cut).map((n) => <Chip key={n.id} node={n} on={isOn(n.id)} setFocus={setFocus} />)}
+              {skills.slice(0, cut).map((n) => chipFor(n, ctx))}
               {rest.length > 0 && (
-                <MoreChips label={t.more(rest.length, label)} listLabel={t.moreList(label)} hidden={rest} isOn={isOn} setFocus={setFocus} />
+                <MoreChips label={t.more(rest.length, label)} listLabel={t.moreList(label)} hidden={rest} ctx={ctx} />
               )}
             </ul>
           </div>
@@ -32,7 +32,7 @@ export default function SkillList({ nodes, lang, isOn, setFocus }: Props) {
       <div className="stack__group">
         <h3>{t.usedAt}</h3>
         <ul>
-          {places.map((n) => <Chip key={n.id} node={n} on={isOn(n.id)} setFocus={setFocus} />)}
+          {places.map((n) => chipFor(n, ctx))}
         </ul>
       </div>
     </div>

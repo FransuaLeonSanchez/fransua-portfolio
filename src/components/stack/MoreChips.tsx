@@ -1,17 +1,16 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import type { GraphNode } from '../../data/skills'
-import Chip, { type SetFocus } from './Chip'
+import { chipFor, type ChipCtx } from './Chip'
 
 type Props = {
   label: string
   listLabel: string
   hidden: GraphNode[]
-  isOn: (id: string) => boolean
-  setFocus: SetFocus
+  ctx: ChipCtx
 }
 
 // "+k" chip: hover, focus or tap unfolds the remaining skills as plain text on the next line.
-export default function MoreChips({ label, listLabel, hidden, isOn, setFocus }: Props) {
+export default function MoreChips({ label, listLabel, hidden, ctx }: Props) {
   const [open, setOpen] = useState(false)
   const pinned = useRef(false)
   const skipFocus = useRef(false) // Escape returns focus to the button without reopening
@@ -37,7 +36,7 @@ export default function MoreChips({ label, listLabel, hidden, isOn, setFocus }: 
     return () => { document.removeEventListener('pointerdown', down); document.removeEventListener('keydown', key) }
   }, [open])
 
-  const lit = hidden.some((n) => isOn(n.id))
+  const lit = hidden.some((n) => ctx.lit(n.id))
   return (
     <li
       ref={li}
@@ -74,7 +73,7 @@ export default function MoreChips({ label, listLabel, hidden, isOn, setFocus }: 
       </button>
       <div id={id} className="stack__pop" role="group" aria-label={listLabel} hidden={!open}>
         <ul>
-          {hidden.map((n) => <Chip key={n.id} node={n} on={isOn(n.id)} setFocus={setFocus} />)}
+          {hidden.map((n) => chipFor(n, ctx))}
         </ul>
       </div>
     </li>

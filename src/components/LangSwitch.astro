@@ -10,8 +10,12 @@ const langs: Lang[] = ['en', 'es']
 </nav>
 
 <script>
-  // keep the reader on the same section when switching language
+  // keep the reader on the same section, and remember the choice: BaseLayout's head
+  // script sends a return visit to / on to /es/ only after Spanish was picked here
   for (const a of document.querySelectorAll<HTMLAnchorElement>('[data-lang]')) {
-    a.addEventListener('click', () => { a.hash = location.hash })
+    a.addEventListener('click', () => {
+      a.hash = location.hash
+      try { localStorage.setItem('lang', a.hreflang) } catch {}
+    })
   }
 </script>

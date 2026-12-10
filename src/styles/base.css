@@ -7,6 +7,7 @@
   --dim: #767676; /* 4.6:1 on black: used for real text (places, dates) */
   --rule: #262626;
   --invert: #ededed;
+  --rel: #f0b44c; /* amber for first-level relations in the Stack */
   --sans: 'Zalando Sans Variable', 'Helvetica Neue', Arial, sans-serif;
   --mono: 'JetBrains Mono Variable', ui-monospace, Menlo, Consolas, monospace;
   --pad: clamp(20px, 5vw, 64px);
@@ -24,6 +25,7 @@ html.light {
   --dim: #767676; /* 4.5:1 on white: used for real text (places, dates) */
   --rule: #e2e2e2;
   --invert: #141414;
+  --rel: #955c00; /* 5:1 on white */
   --ink-rgb: 0, 0, 0;
   --ink-soft-rgb: 40, 40, 40;
   --scan: rgba(0, 0, 0, 0.025); /* on white the dark-theme strength reads as stripes */

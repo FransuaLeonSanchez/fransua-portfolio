@@ -2,13 +2,17 @@ import { memo, useCallback, useEffect, useMemo, useRef, useState, type RefObject
 import * as THREE from 'three'
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import R3fForceGraph, { type GraphMethods } from 'r3f-forcegraph'
+import { LineMaterial } from 'three/examples/jsm/lines/LineMaterial.js'
+import { LineSegments2 } from 'three/examples/jsm/lines/LineSegments2.js'
+import { LineSegmentsGeometry } from 'three/examples/jsm/lines/LineSegmentsGeometry.js'
 import { R, fresnelMaterial, forceSphere, glowFrag, glowVert, lineFrag, lineVert, seedPosition, sphereArc } from './shapes'
 import type { GraphNode } from '../../data/skills'
+import { related } from '../stack/highlight'
 
-// Monochrome palette read from the site's CSS variables, so the graph follows
-// the light/dark toggle.
-type Palette = { dark: boolean; ground: string; text: string; accent: string }
-const DARK: Palette = { dark: true, ground: '#000000', text: '#e6e6e6', accent: '#ffffff' }
+// Monochrome palette plus the amber relation colour, read from the site's CSS
+// variables so the graph follows the light/dark toggle.
+type Palette = { dark: boolean; ground: string; text: string; accent: string; rel: string }
+const DARK: Palette = { dark: true, ground: '#000000', text: '#e6e6e6', accent: '#ffffff', rel: '#f0b44c' }
 
 // Client only: the canvas is mounted after hydration.
 function readPalette(): Palette {
@@ -29,6 +33,7 @@ function readPalette(): Palette {
     ground,
     text: norm('--fg', dark ? DARK.text : '#111111'),
     accent: dark ? '#ffffff' : '#000000',
+    rel: norm('--rel', dark ? DARK.rel : '#955c00'),
   }
 }
 
@@ -85,6 +90,8 @@ function Scene({ nodes, edges, focusRef, onHover, onSelect, calloutRef, palette 
   const geo = useMemo(() => new THREE.SphereGeometry(1, 20, 20), [])
   const paletteRef = useRef(palette)
   paletteRef.current = palette
+  const relColor = useMemo(() => new THREE.Color(DARK.rel), [])
+  const accentColor = useMemo(() => new THREE.Color(DARK.accent), [])
 
   // dendrites: curved links + travelling pulses + node halos
   const layer = useMemo(() => {
@@ -113,11 +120,22 @@ function Scene({ nodes, edges, focusRef, onHover, onSelect, calloutRef, palette 
     haloGeo.setAttribute('position', new THREE.BufferAttribute(haloPos, 3).setUsage(THREE.DynamicDrawUsage))
     haloGeo.setAttribute('aAlpha', new THREE.BufferAttribute(haloAlpha, 1).setUsage(THREE.DynamicDrawUsage))
     haloGeo.setAttribute('aSize', new THREE.BufferAttribute(haloSize, 1).setUsage(THREE.DynamicDrawUsage))
+    // first-level links of the focused node, drawn wide in amber (WebGL lines are 1px)
+    const degree = new Map<string, number>()
+    for (const e of edges) for (const id of [e.from, e.to]) degree.set(id, (degree.get(id) ?? 0) + 1)
+    const hlGeo = new LineSegmentsGeometry()
+    hlGeo.setPositions(new Float32Array(Math.max(1, ...degree.values()) * SEG * 6))
+    hlGeo.instanceCount = 0
+    const hlMat = new LineMaterial({ color: DARK.rel, linewidth: 2.4, transparent: true, opacity: 0, depthWrite: false })
+    const hlLine = new LineSegments2(hlGeo, hlMat)
+    hlLine.frustumCulled = false
+    hlLine.renderOrder = 1
     return {
+      hlGeo, hlMat, hlLine,
       perLink, linePos, lineAlpha, lineGeo, lineMat, pulsePos, pulseAlpha, pulseT, pulseSpeed, pulseGeo,
       pulseMat: glowMat(DARK.accent, 1, 2, 10), haloPos, haloAlpha, haloSize, haloGeo, haloMat: glowMat(DARK.text, 0.3, 4, 160),
     }
-  }, [data])
+  }, [data, edges])
 
   // theme: additive glow on dark, plain ink on light (additive white vanishes on white)
   useEffect(() => {
@@ -128,13 +146,16 @@ function Scene({ nodes, edges, focusRef, onHover, onSelect, calloutRef, palette 
     layer.pulseMat.uniforms.uOpacity.value = p.dark ? 1 : 0.85
     layer.haloMat.uniforms.uColor.value.set(p.text)
     layer.haloMat.uniforms.uOpacity.value = p.dark ? 0.3 : 0.07
+    layer.hlMat.color.set(p.rel)
+    relColor.set(p.rel)
+    accentColor.set(p.accent)
     for (const m of [layer.pulseMat, layer.haloMat]) { m.blending = blending; m.needsUpdate = true }
     for (const e of registry.current.values()) {
       e.mat.uniforms.uColor.value.set(p.text)
       e.mat.uniforms.uRimColor.value.set(p.text)
       e.mat.uniforms.uAccentColor.value.set(p.accent)
     }
-  }, [palette, layer])
+  }, [palette, layer, relColor, accentColor])
 
   useEffect(() => {
     const g = fg.current
@@ -192,6 +213,7 @@ function Scene({ nodes, edges, focusRef, onHover, onSelect, calloutRef, palette 
   }, [gl, camera, reduce, onSelect])
 
   const hover = useRef<string | null>(null)
+  const rel = useRef({ of: null as string | null, ids: new Set<string>() })
   const time = useRef(0)
   const v = useMemo(() => ({ A: new THREE.Vector3(), B: new THREE.Vector3(), P: new THREE.Vector3(), Q: new THREE.Vector3(), desired: new THREE.Vector3() }), [])
 
@@ -201,6 +223,8 @@ function Scene({ nodes, edges, focusRef, onHover, onSelect, calloutRef, palette 
     const r = rig.current
     const cam = camera as THREE.PerspectiveCamera
     const focus = hover.current ?? focusRef.current
+    if (rel.current.of !== focus) rel.current = { of: focus, ids: related(focus, edges) }
+    const relIds = rel.current.ids
 
     // camera
     if (!r.down) {
@@ -239,27 +263,34 @@ function Scene({ nodes, edges, focusRef, onHover, onSelect, calloutRef, palette 
     for (const n of data.nodes as any[]) {
       const e = registry.current.get(n.id)
       if (!e) continue
-      const isFocus = n.id === focus
-      const target = e.base * (isFocus ? 1.35 : 1)
+      const isFocus = n.id === focus, isRel = relIds.has(n.id)
+      const target = e.base * (isFocus ? 1.35 : isRel ? 1.15 : 1)
       e.mesh.scale.setScalar(damp(e.mesh.scale.x, target, 6, dt))
-      e.mat.uniforms.uAccentMix.value = damp(e.mat.uniforms.uAccentMix.value, isFocus ? 1 : 0, 6, dt)
-      e.mat.uniforms.uOpacity.value = damp(e.mat.uniforms.uOpacity.value, focus && !isFocus ? e.opacity * 0.55 : e.opacity, 6, dt)
+      // the focused node turns to the accent, its relations to amber
+      if (isFocus || isRel) e.mat.uniforms.uAccentColor.value.copy(isFocus ? accentColor : relColor)
+      e.mat.uniforms.uAccentMix.value = damp(e.mat.uniforms.uAccentMix.value, isFocus ? 1 : isRel ? 0.9 : 0, 6, dt)
+      const op = !focus ? e.opacity : isFocus || isRel ? 1 : e.opacity * 0.3
+      e.mat.uniforms.uOpacity.value = damp(e.mat.uniforms.uOpacity.value, op, 6, dt)
     }
 
     // dendrites
     const L = layer
     const dpr = viewport.dpr
     for (const m of [L.pulseMat, L.haloMat]) m.uniforms.uScale.value = (size.height * dpr) / 2
-    let j = 0
+    let j = 0, hl = 0
+    const hlArr = (L.hlGeo.attributes.instanceStart as THREE.InterleavedBufferAttribute).data.array as Float32Array
     data.links.forEach((link: any, i) => {
       const s = link.source, t = link.target
       const ok = typeof s === 'object' && typeof t === 'object' && s.x !== undefined && t.x !== undefined
       if (ok) { v.A.set(s.x, s.y, s.z); v.B.set(t.x, t.y, t.z) }
-      const w = ok ? (focus && s.id !== focus && t.id !== focus ? 0.3 : 1) : 0
+      const isHl = ok && !!focus && ((s.id === focus && relIds.has(t.id)) || (t.id === focus && relIds.has(s.id)))
+      // highlighted links move to the wide amber layer; the rest fade while something is focused
+      const w = !ok ? 0 : isHl ? 0 : focus ? 0.15 : 1
       for (let sgm = 0; sgm < SEG; sgm++) {
         const t0 = sgm / SEG, t1 = (sgm + 1) / SEG, base = (i * SEG + sgm) * 2
         sphereArc(v.A, v.B, t0, v.P); sphereArc(v.A, v.B, t1, v.Q)
         L.linePos.set([v.P.x, v.P.y, v.P.z, v.Q.x, v.Q.y, v.Q.z], base * 3)
+        if (isHl) hlArr.set([v.P.x, v.P.y, v.P.z, v.Q.x, v.Q.y, v.Q.z], hl++ * 6)
         L.lineAlpha[base] = w * Math.min(1, 1.6 * Math.sin(Math.PI * t0) + 0.15)
         L.lineAlpha[base + 1] = w * Math.min(1, 1.6 * Math.sin(Math.PI * t1) + 0.15)
       }
@@ -269,7 +300,7 @@ function Scene({ nodes, edges, focusRef, onHover, onSelect, calloutRef, palette 
         L.pulseT[j] = tt
         sphereArc(v.A, v.B, tt, v.P)
         L.pulsePos.set([v.P.x, v.P.y, v.P.z], j * 3)
-        L.pulseAlpha[j] = w * Math.pow(Math.sin(Math.PI * tt), 1.5)
+        L.pulseAlpha[j] = (isHl ? 1 : w) * Math.pow(Math.sin(Math.PI * tt), 1.5)
       }
     })
     ;(data.nodes as any[]).forEach((n, i) => {
@@ -280,6 +311,11 @@ function Scene({ nodes, edges, focusRef, onHover, onSelect, calloutRef, palette 
       L.haloAlpha[i] = e.mat.uniforms.uOpacity.value * (e.tier === 1 ? 1 : 0.55)
     })
     for (const g of [L.lineGeo, L.pulseGeo, L.haloGeo]) for (const a of Object.values(g.attributes)) (a as THREE.BufferAttribute).needsUpdate = true
+    // keep the last set while it fades out after the focus clears
+    if (hl) { L.hlGeo.instanceCount = hl; (L.hlGeo.attributes.instanceStart as THREE.InterleavedBufferAttribute).data.needsUpdate = true }
+    L.hlMat.opacity = damp(L.hlMat.opacity, hl ? 0.95 : 0, 8, dt)
+    if (!hl && L.hlMat.opacity < 0.01) L.hlGeo.instanceCount = 0
+    L.hlMat.resolution.set(size.width, size.height)
 
     // DOM callout follows the focused node
     const call = calloutRef.current
@@ -324,6 +360,7 @@ function Scene({ nodes, edges, focusRef, onHover, onSelect, calloutRef, palette 
       <lineSegments geometry={layer.lineGeo} material={layer.lineMat} frustumCulled={false} />
       <points geometry={layer.pulseGeo} material={layer.pulseMat} frustumCulled={false} />
       <points geometry={layer.haloGeo} material={layer.haloMat} frustumCulled={false} />
+      <primitive object={layer.hlLine} />
     </>
   )
 }
