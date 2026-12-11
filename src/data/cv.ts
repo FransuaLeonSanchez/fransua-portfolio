@@ -81,7 +81,7 @@ export type Honor = {
 export const honors: Honor[] = [
   { date: 'Nov 2026', place: 'Speaker', event: 'XXXIV CLEIN Perú 2026', org: 'FIIS-UNI', project: 'GEMA, metabolic digital twin', photo: '/img/awards/clein-2026.webp' },
   { date: 'Jul 2026', place: '2nd place', event: 'FIIS Project Fair 2026-I', org: 'UNI', project: 'GEMA, metabolic digital twin', photo: '/img/awards/fiis-2026.webp' },
-  { date: 'Oct 2025', place: '2nd place', event: 'Huawei Developer Competition LATAM, Brasília', org: 'Huawei', project: 'IntiTerra, AI and IoT for small farmers', photo: '/img/awards/huawei-latam-2025.webp' },
+  { date: 'Oct 2025', place: '2nd place', event: 'Huawei Developer Competition, Brazil', org: 'Huawei', project: 'IntiTerra, AI and IoT for small farmers', photo: '/img/awards/huawei-latam-2025.webp' },
   { date: 'Aug 2025', place: '2nd place', event: 'Hackaizi Hackathon', org: 'Izipay', project: 'IziMetrics, AI reports for small shops', photo: '/img/awards/hackaizi-2025.webp' },
   { date: 'May 2025', place: '1st place', event: 'Blockchain IA Innovator Hackathon', org: 'NTT DATA', project: 'IziContract, smart contracts for freelancers', photo: '/img/awards/ntt-2025.webp' },
   { date: 'Dec 2024', place: '3rd place', event: 'Huawei Developer Competition, Mexico', org: 'Huawei', project: 'AIvendo, multichannel CRM', photo: '/img/awards/huawei-2024.webp' },

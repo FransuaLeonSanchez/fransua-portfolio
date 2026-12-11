@@ -71,7 +71,7 @@ const PLACE: Record<string, string> = {
 const honorText: { event: string; project?: string }[] = [
   { event: 'XXXIV CLEIN Perú 2026', project: 'GEMA, gemelo digital metabólico' },
   { event: 'Feria de Proyectos FIIS 2026-I', project: 'GEMA, gemelo digital metabólico' },
-  { event: 'Huawei Developer Competition LATAM, Brasilia', project: 'IntiTerra, IA e IoT para pequeños agricultores' },
+  { event: 'Huawei Developer Competition, Brasil', project: 'IntiTerra, IA e IoT para pequeños agricultores' },
   { event: 'Hackaizi Hackathon', project: 'IziMetrics, reportes con IA para pequeños negocios' },
   { event: 'Blockchain IA Innovator Hackathon', project: 'IziContract, contratos inteligentes para freelancers' },
   { event: 'Huawei Developer Competition, México', project: 'AIvendo, CRM multicanal' },
